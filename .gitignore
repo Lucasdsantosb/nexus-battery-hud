@@ -1,0 +1,4 @@
+node_modules/
+dist/
+native/fullscreen-watch.exe
+*.log

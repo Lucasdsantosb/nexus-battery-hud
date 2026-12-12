@@ -1,0 +1,12 @@
+{
+  "byName": {
+    "X11mouse1": "attack-shark-x11.png",
+    "X11mouse2": "attack-shark-x11.png"
+  },
+  "byModel": {
+    "Attack Shark X11": "attack-shark-x11.png",
+    "HyperX Cloud III Wireless": "hyperx-cloud-iii-wireless.jpg"
+  },
+  "byType": {},
+  "fallback": "default.svg"
+}

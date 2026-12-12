@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none';">
+  <title>NEXUS // Mini-player</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mini.css">
+  <script defer src="device-view.js"></script>
+  <script defer src="mini.js"></script>
+</head>
+<body class="mini">
+  <header class="topbar">
+    <h1><i aria-hidden="true"></i> Bateria</h1>
+    <div class="drag-handle" aria-hidden="true"></div>
+    <div class="window-controls">
+      <button id="restore-panel" type="button" aria-label="Voltar ao painel principal" title="Voltar ao painel principal"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-8 8m-2-6H4v14h14v-6"/></svg></button>
+    </div>
+  </header>
+  <main class="mini-content">
+    <p class="mini-feed muted" id="mini-feed" role="status">Consultando BatteryHub</p>
+    <div class="mini-devices" id="mini-devices"></div>
+  </main>
+  <template id="mini-device-template">
+    <article class="mini-card panel tactile">
+      <img class="device-photo" alt="" hidden>
+      <div class="mini-device-info">
+        <h2 class="mini-name"></h2>
+        <p class="mini-status"></p>
+        <div class="mini-meter" aria-hidden="true"><span></span></div>
+      </div>
+      <span class="reading"></span>
+    </article>
+  </template>
+</body>
+</html>

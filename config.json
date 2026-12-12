@@ -1,0 +1,10 @@
+{
+  "batteryHubExe": "C:\\Program Files\\BatteryHub\\BatteryHub.exe",
+  "pollMs": 15000,
+  "timeoutMs": 8000,
+  "lowPercent": 20,
+  "criticalPercent": 10,
+  "panelWidth": 568,
+  "panelHeight": 800,
+  "side": "right"
+}

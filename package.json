@@ -1,0 +1,21 @@
+{
+  "name": "nexus-battery-hud",
+  "productName": "NEXUS Battery HUD",
+  "version": "1.2.0",
+  "private": true,
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "prestart": "node scripts/build-fullscreen.js",
+    "start": "electron .",
+    "collect": "node src/collect-cli.js",
+    "package:win": "node scripts/package-win.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "electron": "45.7.0"
+  }
+}

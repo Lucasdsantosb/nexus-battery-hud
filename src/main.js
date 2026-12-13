@@ -1,11 +1,13 @@
 'use strict';
 
-const { app, ipcMain, Menu } = require('electron');
+const { app, ipcMain, Menu, dialog, nativeImage, powerSaveBlocker } = require('electron');
 const path = require('node:path');
 const { createModuleHost } = require('./modules');
 const { createBatteryModule } = require('./modules/battery');
 const { openPreferences, validInterval } = require('./preferences');
 const { createWindows } = require('./windows');
+const network = require('./modules/network');
+const { createSystemModule } = require('./modules/system');
 const config = require('../config.json');
 
 app.setName('NEXUS Battery HUD');
@@ -42,6 +44,7 @@ else {
       validInterval(config.pollMs) ? config.pollMs : 15000);
     windows = createWindows(root, config, preferences);
     modules = createModuleHost([
+      network, createSystemModule(powerSaveBlocker),
       createBatteryModule({ ...config, pollMs: preferences.state.pollMs }, path.join(root, 'assets', 'devices')),
     ], (id, state) => windows.broadcast('hud:module-update', id, state));
 
@@ -51,6 +54,22 @@ else {
       criticalPercent: config.criticalPercent,
       canAutoStart: process.platform === 'win32' && app.isPackaged,
     } }), true);
+    register('hud:network', () => modules.read('network'));
+    register('hud:set-adapter', (id, enabled) => modules.perform('network', 'setEnabled', id, enabled));
+    register('hud:system', () => modules.read('system'));
+    register('hud:set-plan', (id) => modules.perform('system', 'setPlan', id));
+    register('hud:caffeine', (enabled) => modules.perform('system', 'setCaffeine', enabled));
+    register('hud:choose-photo', async (id) => {
+      if (!modules.read('battery').devices.some((device) => device.id === id)) throw new Error('Dispositivo indisponível.');
+      const choice = await dialog.showOpenDialog({ title: 'Escolher foto do dispositivo', properties: ['openFile'],
+        filters: [{ name: 'Imagem', extensions: ['png', 'jpg', 'jpeg'] }] });
+      if (choice.canceled) return;
+      const image = nativeImage.createFromPath(choice.filePaths[0]);
+      if (image.isEmpty()) throw new Error('O Windows não conseguiu abrir essa imagem.');
+      const { width, height } = image.getSize();
+      const thumb = width >= height ? image.resize({ width: 240 }) : image.resize({ height: 240 });
+      await modules.perform('battery', 'savePhoto', id, thumb.toPNG());
+    });
     register('hud:get-monitors', () => windows.monitorSettings());
     register('hud:select-monitor', (displayId) => windows.selectMonitor(displayId));
     register('hud:set-interval', (pollMs) => {
@@ -63,6 +82,7 @@ else {
       if (typeof enabled !== 'boolean') throw new Error('Modo inválido.');
       return windows.setMini(enabled);
     }, true);
+    register('hud:mini-drag', (start) => windows.miniDrag(start), true);
     register('hud:minimize', () => windows.minimize());
     register('hud:close', () => app.quit());
     register('hud:get-startup', () => app.isPackaged && startupEnabled());

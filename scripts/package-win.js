@@ -22,4 +22,9 @@ for (const file of ['package.json', 'config.json', 'src', 'assets']) {
   fs.cpSync(path.join(root, file), path.join(app, file), { recursive: true });
 }
 buildFullscreenWatch(path.join(app, 'native'));
-console.log(path.join(output, 'NEXUS.exe'));
+const executable = path.join(output, 'NEXUS.exe');
+const icon = path.join(root, require('../package.json').build.win.icon);
+require('rcedit').rcedit(executable, { icon }).then(() => console.log(executable)).catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

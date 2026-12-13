@@ -3,32 +3,55 @@
 const photoSelections = new WeakMap();
 const canTilt = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 
+const batteryPalette = [[0, 249, 62, 77], [25, 255, 150, 49], [50, 252, 214, 78], [100, 73, 222, 144]];
+
+function batteryColor(percent) {
+  if (!Number.isFinite(percent)) return '#807980';
+  const value = Math.max(0, Math.min(100, percent));
+  const end = batteryPalette.findIndex((point, index) => index > 0 && value <= point[0]);
+  const a = batteryPalette[end - 1], b = batteryPalette[end];
+  const ratio = (value - a[0]) / (b[0] - a[0]);
+  return 'rgb(' + a.slice(1).map((channel, i) => Math.round(channel + (b[i+1] - channel) * ratio)).join(',') + ')';
+}
+
 function showBattery(element, percent) {
-  element.dataset.charge = percent === null ? 'unknown' : percent > 50 ? 'high' : percent >= 25 ? 'medium' : 'low';
+  element.style.setProperty('--charge-color', batteryColor(percent));
   element.dataset.empty = String(percent === null);
   element.style.setProperty('--value', Math.max(0.01, percent ?? 0));
   element.style.setProperty('--fill', `${percent ?? 0}%`);
   element.querySelector('.reading').textContent = percent === null ? '—' : `${percent}%`;
 }
 
-function showPhoto(img, photos) {
-  const files = [...new Set([...(photos ?? []), 'default.svg'])];
-  const selection = files.join('|');
+function showPhoto(img, photos, name) {
+  const initial = [...(name || '?').trim()][0]?.toLocaleUpperCase() || '?';
+  const files = photos ?? [];
+  const selection = JSON.stringify([files, initial]);
   if (photoSelections.get(img) === selection) return;
   photoSelections.set(img, selection);
-  let index = 0;
+  let badge = img.nextElementSibling;
+  if (!badge?.classList.contains('photo-initial')) {
+    badge = document.createElement('span');
+    badge.className = 'photo-initial';
+    badge.setAttribute('aria-hidden', 'true');
+    img.after(badge);
+  }
+  badge.textContent = initial;
+  badge.hidden = false;
   img.hidden = true;
-  img.onload = () => { img.hidden = false; };
+  let index = 0;
+  img.onload = () => { img.hidden = false; badge.hidden = true; };
   img.onerror = next;
   next();
   function next() {
     if (index >= files.length) {
+      img.onload = img.onerror = null;
+      img.removeAttribute('src');
       img.hidden = true;
+      badge.hidden = false;
       return;
     }
     const file = files[index++];
-    img.classList.toggle('device-placeholder', file === 'default.svg');
-    img.src = `../../assets/devices/${encodeURIComponent(file)}`;
+    img.src = '../../assets/devices/' + file.split('/').map((part) => encodeURI(part)).join('/');
   }
 }
 

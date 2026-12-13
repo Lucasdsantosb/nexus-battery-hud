@@ -48,7 +48,7 @@ function renderMini(state) {
     }
     const label = card.querySelector('.mini-name');
     label.textContent = label.title = device.name;
-    showPhoto(card.querySelector('.device-photo'), device.photos);
+    showPhoto(card.querySelector('.device-photo'), device.photos, device.name);
     showBattery(card, device.percent);
     const { text, alert } = miniDeviceStatus(device, state.status === 'live');
     const status = card.querySelector('.mini-status');
@@ -60,6 +60,13 @@ function renderMini(state) {
 }
 
 document.getElementById('restore-panel').addEventListener('click', () => void window.nexus.setMini(false));
+const titleBar = document.querySelector('.mini .topbar');
+titleBar.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || event.target.closest('button')) return;
+  titleBar.setPointerCapture(event.pointerId);
+  void window.nexus.miniDrag(true);
+});
+titleBar.addEventListener('lostpointercapture', () => void window.nexus.miniDrag(false));
 window.nexus.onUpdate((state) => {
   if (miniConfig) renderMini(state);
   else pendingReading = state;

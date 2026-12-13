@@ -7,6 +7,7 @@
   <title>NEXUS // BATTERY HUD</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="device-view.js"></script>
+  <script defer src="quick-controls.js"></script>
   <script defer src="dashboard.js"></script>
 </head>
 <body>
@@ -16,8 +17,6 @@
   <header class="topbar">
     <div class="drag-handle" aria-hidden="true"></div>
     <div class="window-controls">
-      <button id="mini-mode" type="button" aria-label="Ativar mini-player" title="Ativar mini-player"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="6" height="5" rx="1"/></svg></button>
-      <button id="settings-button" type="button" aria-label="Configurações" aria-expanded="false" aria-controls="settings" title="Configurações"><svg class="icon" aria-hidden="true"><use href="#gear"/></svg></button>
       <button id="minimize" type="button" aria-label="Minimizar" title="Minimizar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
       <button id="close" type="button" aria-label="Fechar" title="Fechar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10m0-10L7 17"/></svg></button>
     </div>
@@ -42,14 +41,21 @@
       <time id="clock">--:--</time>
       <div id="date" class="muted"></div>
     </div>
-    <div class="status-strip" id="strip" data-status="loading">
-      <svg class="radar" viewBox="0 0 40 40" aria-hidden="true">
-        <circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="10" stroke-dasharray="2 3"/><path d="M4 20h32M20 4v32"/><path class="radar-beam" d="M20 20V4a16 16 0 0 1 11.3 4.7Z"/><circle class="radar-point" cx="20" cy="20" r="2"/>
-      </svg>
-      <div class="feed"><strong id="feed-status" role="status">Consultando BatteryHub</strong><div id="connections" class="muted">Aguardando leitura</div></div>
-    </div>
+    <section class="summary panel" id="strip" aria-label="Resumo do hub">
+      <div><small>Conectados</small><strong id="connections">—</strong></div>
+      <div><small>Conexões</small><strong id="summary-via">—</strong></div>
+      <div><small>Mini-player</small><strong id="summary-mini">Inativo</strong></div>
+      <div><small>Último sync</small><strong id="summary-sync">—</strong></div>
+    </section>
+    <section class="quick panel" id="quick" hidden aria-label="Controles rápidos">
+      <header><h2>Controles rápidos</h2><button id="refresh-quick" type="button">Atualizar</button></header>
+      <section><h3>Adaptadores de rede</h3><div id="network-list"></div></section>
+      <section><h3>Plano de energia</h3><div id="plan-list"></div></section>
+      <section class="caffeine"><div><h3>Modo cafeína</h3><small>Manter tela e sistema acordados</small></div><button role="switch" aria-checked="false" id="caffeine" disabled>Desligado</button></section>
+      <p id="quick-feedback" role="status"></p>
+    </section>
     <section class="devices-region" aria-labelledby="devices-title">
-      <div class="section-heading"><h2 id="devices-title">Dispositivos</h2><span id="device-count" class="number-tag">—</span><span class="section-line"></span><span class="three-dots" aria-hidden="true"></span></div>
+      <div class="section-heading"><h2 id="devices-title">Dispositivos</h2><span id="device-count" class="number-tag">—</span><span class="section-line"></span><span id="feed-status" role="status">Consultando</span></div>
       <p id="empty" class="panel empty">Aguardando leitura do BatteryHub.</p>
       <div id="devices" class="device-grid"></div>
     </section>
@@ -58,14 +64,16 @@
       <div id="link-rows"></div>
       <p id="links-empty" class="muted">Aguardando dispositivos.</p>
     </section>
-    <footer>
-      <span class="source"><i></i> BATTERYHUB</span>
-    </footer>
+    <nav class="action-bar" aria-label="Ações do hub">
+      <button id="settings-button" aria-expanded="false" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#gear"/></svg>Configurações</button>
+      <button id="mini-mode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 12h6v5h-6z"/></svg>Mini-player</button>
+      <button id="quick-button" aria-expanded="false" aria-controls="quick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h8m4 0h6M3 17h3m4 0h11"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Controles rápidos</button>
+    </nav>
   </main>
   <template id="device-template">
     <article class="device-card panel tactile">
       <div class="card-top">
-        <img class="device-photo" alt="" hidden>
+        <button class="photo-picker" type="button" title="Escolher foto"><img class="device-photo" alt="" hidden></button>
         <h3 class="device-name"></h3>
       </div>
       <div class="gauge">

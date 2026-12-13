@@ -3,6 +3,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('nexus', {
+  network: () => ipcRenderer.invoke('hud:network'),
+  setAdapter: (id, enabled) => ipcRenderer.invoke('hud:set-adapter', id, enabled),
+  system: () => ipcRenderer.invoke('hud:system'),
+  setPlan: (id) => ipcRenderer.invoke('hud:set-plan', id),
+  caffeine: (enabled) => ipcRenderer.invoke('hud:caffeine', enabled),
+  choosePhoto: (id) => ipcRenderer.invoke('hud:choose-photo', id),
+  onMiniMode: (update) => { ipcRenderer.on('hud:mini-mode', (_event, active) => update(active)); },
   read: () => ipcRenderer.invoke('hud:read'),
   minimize: () => ipcRenderer.invoke('hud:minimize'),
   close: () => ipcRenderer.invoke('hud:close'),
@@ -10,6 +17,7 @@ contextBridge.exposeInMainWorld('nexus', {
   selectMonitor: (id) => ipcRenderer.invoke('hud:select-monitor', id),
   setIntervalMs: (interval) => ipcRenderer.invoke('hud:set-interval', interval),
   setMini: (active) => ipcRenderer.invoke('hud:set-mini', active),
+  miniDrag: (start) => ipcRenderer.invoke('hud:mini-drag', start),
   getStartup: () => ipcRenderer.invoke('hud:get-startup'),
   setStartup: (enabled) => ipcRenderer.invoke('hud:set-startup', enabled),
   onUpdate: (update) => {

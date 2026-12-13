@@ -14,6 +14,30 @@ function createWindows(root, config, preferences) {
   let switching = false;
   let quitting = false;
   let stopWatch;
+  let dragTimer;
+
+  function endMiniDrag() {
+    if (!dragTimer) return;
+    clearInterval(dragTimer);
+    dragTimer = null;
+    if (mini && !mini.isDestroyed()) rememberPosition(mini, true);
+  }
+
+  function beginMiniDrag() {
+    if (!miniMode || !mini?.isVisible() || dragTimer) return;
+    const start = screen.getCursorScreenPoint();
+    const bounds = mini.getBounds();
+    const offsetX = start.x - bounds.x;
+    const offsetY = start.y - bounds.y;
+    if (offsetX < 0 || offsetX >= bounds.width || offsetY < -8 || offsetY > 48) return;
+    let previous = start;
+    dragTimer = setInterval(() => {
+      const cursor = screen.getCursorScreenPoint();
+      if (cursor.x === previous.x && cursor.y === previous.y) return;
+      previous = cursor;
+      mini.setPosition(cursor.x - offsetX, cursor.y - offsetY);
+    }, 16);
+  }
 
   function boundsFor(isMini, requestedDisplay) {
     const position = requestedDisplay ? null : preferences.state[isMini ? 'miniPosition' : 'position'];
@@ -67,7 +91,7 @@ function createWindows(root, config, preferences) {
     const window = new BrowserWindow({
       ...boundsFor(isMini),
       title: isMini ? 'NEXUS // Mini-player' : 'NEXUS // BATTERY HUD',
-      icon: path.join(root, 'assets', 'mark.png'),
+      icon: path.join(root, 'assets', 'app', 'icon.ico'),
       frame: false,
       resizable: false,
       movable: true,
@@ -85,6 +109,7 @@ function createWindows(root, config, preferences) {
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     window.webContents.on('will-navigate', (event) => event.preventDefault());
     window.on('moved', () => {
+      if (isMini && dragTimer) return;
       rememberPosition(window, isMini);
       const desired = boundsFor(isMini);
       const actual = window.getBounds();
@@ -108,7 +133,9 @@ function createWindows(root, config, preferences) {
   }
 
   function openPanel(focus = true) {
+    endMiniDrag();
     miniMode = false;
+    panel?.webContents.send('hud:mini-mode', false);
     stopWatch?.();
     stopWatch = null;
     if (mini) {
@@ -126,6 +153,8 @@ function createWindows(root, config, preferences) {
 
   function createMini() {
     mini = makeWindow(true);
+    mini.on('blur', endMiniDrag);
+    mini.on('hide', endMiniDrag);
     mini.on('close', (event) => {
       if (quitting) return;
       event.preventDefault();
@@ -173,6 +202,7 @@ function createWindows(root, config, preferences) {
       if (quitting || !panel) return;
       rememberPosition(panel, false);
       miniMode = true;
+      panel.webContents.send('hud:mini-mode', true);
       panel.hide();
       showMiniWhenAllowed(lastDecision, true);
     } catch (error) {
@@ -187,6 +217,10 @@ function createWindows(root, config, preferences) {
   return {
     open,
     restore() { openPanel(); },
+    miniDrag(start) {
+      if (start === true) beginMiniDrag();
+      else endMiniDrag();
+    },
     setMini(enabled) { return enabled ? openMini() : openPanel(); },
     monitorSettings,
     selectMonitor(id) {
@@ -208,6 +242,7 @@ function createWindows(root, config, preferences) {
     },
     minimize() { panel.minimize(); },
     stop() {
+      endMiniDrag();
       quitting = true;
       stopWatch?.();
     },

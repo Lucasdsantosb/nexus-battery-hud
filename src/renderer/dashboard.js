@@ -19,6 +19,16 @@ function makeCard(id) {
   const element = byId('device-template').content.firstElementChild.cloneNode(true);
   const segments = element.querySelector('.segments');
   for (let index = 0; index < 12; index++) segments.append(document.createElement('span'));
+  const picker = element.querySelector('.photo-picker');
+  picker.addEventListener('click', async () => {
+    picker.disabled = true;
+    try { await window.nexus.choosePhoto(id); }
+    catch {
+      const message = byId('window-message');
+      message.hidden = false;
+      message.textContent = 'Falha ao aplicar a foto. Confira o arquivo e a permissão de escrita da pasta custom.';
+    } finally { picker.disabled = false; }
+  });
   attachTilt(element);
   cards.set(id, element);
   return element;
@@ -30,7 +40,8 @@ function renderCard(device, fresh) {
   const low = fresh && connected === true && charging !== true && percent !== null && percent <= config.lowPercent;
   const critical = low && percent <= config.criticalPercent;
   showBattery(card, percent);
-  showPhoto(card.querySelector('.device-photo'), device.photos);
+  card.querySelector('.photo-picker').setAttribute('aria-label', 'Escolher foto de ' + device.name);
+  showPhoto(card.querySelector('.device-photo'), device.photos, device.name);
   card.querySelector('.device-name').textContent = device.name;
   card.querySelector('.reading-unit').textContent = percent === null
     ? device.level || 'SEM PERCENTUAL'
@@ -82,9 +93,11 @@ function render(state) {
   };
   const feed = byId('feed-status');
   if (feed.textContent !== statuses[status]) feed.textContent = statuses[status];
-  byId('connections').textContent = checkedAt
-    ? `${connected} de ${devices.length} online${unknown ? ` · ${unknown} sem estado` : ''}`
-    : 'Aguardando leitura';
+  byId('connections').textContent = checkedAt ? connected + ' / ' + devices.length : '—';
+  byId('connections').title = unknown ? unknown + ' sem estado de conexão' : 'Conectados / detectados';
+  const links = [...new Set(devices.filter(d => d.connected && d.via).map(d => d.via === '2.4 GHz receiver' ? '2,4 GHz' : d.via))];
+  byId('summary-via').textContent = links.join(' + ') || '—';
+  byId('summary-sync').textContent = checkedAt ? updateFormat.format(checkedAt) : '—';
   byId('device-count').textContent = checkedAt ? String(devices.length).padStart(2, '0') : '—';
   byId('empty').hidden = Boolean(devices.length);
   const emptyMessages = {
@@ -138,6 +151,8 @@ function renderMonitors(monitors) {
 }
 
 function configureControls() {
+  configureQuickControls();
+  window.nexus.onMiniMode((active) => { byId('summary-mini').textContent = active ? 'Ativo' : 'Inativo'; });
   const settingsButton = byId('settings-button');
   const setting = byId('startup');
   const message = byId('settings-message');
@@ -182,6 +197,10 @@ function configureControls() {
   settingsButton.addEventListener('click', async () => {
     const section = byId('settings');
     section.hidden = !section.hidden;
+    byId('quick').hidden = true;
+    byId('quick-button').setAttribute('aria-expanded', 'false');
+    document.body.classList.toggle('subview', !section.hidden);
+    if (!section.hidden) section.scrollIntoView({ block: 'nearest' });
     settingsButton.setAttribute('aria-expanded', String(!section.hidden));
     if (section.hidden) return;
     setting.disabled = true;

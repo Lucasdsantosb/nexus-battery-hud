@@ -1,4 +1,5 @@
-.mini .topbar { height: 40px; justify-content: space-between; }
+.mini .topbar { height: 40px; justify-content: space-between; -webkit-app-region: no-drag; cursor: grab; touch-action: none; }
+.mini .topbar:active { cursor: grabbing; }
 .mini h1 { display: flex; align-items: center; gap: 7px; font-size: 15px; letter-spacing: -.025em; }
 .mini h1 i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: var(--glow); }
 .mini .mini-content { padding: 10px 13px 12px; }

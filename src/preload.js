@@ -4,6 +4,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('nexus', {
   network: () => ipcRenderer.invoke('hud:network'),
+  deadline: () => ipcRenderer.invoke('hud:deadline'),
+  schedule: time => ipcRenderer.invoke('hud:schedule', time),
+  cancel: deadline => ipcRenderer.invoke('hud:cancel', deadline),
+  restorePhoto: id => ipcRenderer.invoke('hud:restore-photo', id),
+  installNetwork: () => ipcRenderer.invoke('hud:install-network'),
   setAdapter: (id, enabled) => ipcRenderer.invoke('hud:set-adapter', id, enabled),
   system: () => ipcRenderer.invoke('hud:system'),
   setPlan: (id) => ipcRenderer.invoke('hud:set-plan', id),

@@ -44,8 +44,9 @@ else {
       validInterval(config.pollMs) ? config.pollMs : 15000);
     windows = createWindows(root, config, preferences);
     modules = createModuleHost([
-      network, createSystemModule(powerSaveBlocker),
-      createBatteryModule({ ...config, pollMs: preferences.state.pollMs }, path.join(root, 'assets', 'devices')),
+      network, require('./modules/power-schedule'), createSystemModule(powerSaveBlocker),
+      createBatteryModule({ ...config, pollMs: preferences.state.pollMs }, path.join(root, 'assets', 'devices'),
+        path.join(app.getPath('userData'), 'device-images')),
     ], (id, state) => windows.broadcast('hud:module-update', id, state));
 
     register('hud:read', () => ({ state: modules.read('battery'), config: {
@@ -55,6 +56,11 @@ else {
       canAutoStart: process.platform === 'win32' && app.isPackaged,
     } }), true);
     register('hud:network', () => modules.read('network'));
+    register('hud:deadline', () => modules.read('power-schedule'));
+    register('hud:schedule', time => modules.perform('power-schedule', 'schedule', time));
+    register('hud:cancel', deadline => modules.perform('power-schedule', 'cancel', deadline));
+    register('hud:restore-photo', id => modules.perform('battery', 'savePhoto', id, null));
+    register('hud:install-network', () => modules.perform('network', 'install'));
     register('hud:set-adapter', (id, enabled) => modules.perform('network', 'setEnabled', id, enabled));
     register('hud:system', () => modules.read('system'));
     register('hud:set-plan', (id) => modules.perform('system', 'setPlan', id));

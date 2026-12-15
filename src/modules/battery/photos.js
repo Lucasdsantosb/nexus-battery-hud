@@ -71,4 +71,4 @@ function loadPhotoCatalog(directory) {
   };
 }
 
-module.exports = { loadPhotoCatalog, customFile, categoryOf };
+module.exports = { loadPhotoCatalog, customFile, categoryOf, normalizeKey };

@@ -6,6 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none';">
   <title>NEXUS // BATTERY HUD</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="glass.css">
+  <script defer src="power-schedule.js"></script>
   <script defer src="device-view.js"></script>
   <script defer src="quick-controls.js"></script>
   <script defer src="dashboard.js"></script>
@@ -38,7 +40,7 @@
       <p id="settings-message" class="muted" role="status"></p>
     </section>
     <div class="time-block panel">
-      <time id="clock">--:--</time>
+      <time id="clock"><span id="hours">--:--</span><span id="seconds">:--</span></time>
       <div id="date" class="muted"></div>
     </div>
     <section class="summary panel" id="strip" aria-label="Resumo do hub">
@@ -49,7 +51,11 @@
     </section>
     <section class="quick panel" id="quick" hidden aria-label="Controles rápidos">
       <header><h2>Controles rápidos</h2><button id="refresh-quick" type="button">Atualizar</button></header>
-      <section><h3>Adaptadores de rede</h3><div id="network-list"></div></section>
+      <section><h3>Adaptadores de rede</h3>
+        <small id="network-status" role="status"></small>
+        <button id="network-setup" type="button" hidden>Ativar Controle Sem ADM</button>
+        <div id="network-list"></div>
+      </section>
       <section><h3>Plano de energia</h3><div id="plan-list"></div></section>
       <section class="caffeine"><div><h3>Modo cafeína</h3><small>Manter tela e sistema acordados</small></div><button role="switch" aria-checked="false" id="caffeine" disabled>Desligado</button></section>
       <p id="quick-feedback" role="status"></p>
@@ -59,11 +65,21 @@
       <p id="empty" class="panel empty">Aguardando leitura do BatteryHub.</p>
       <div id="devices" class="device-grid"></div>
     </section>
-    <section class="links panel" aria-labelledby="links-title">
+    <section class="power panel">
+      <header><h2>⏻　Desligamento</h2><strong id="schedule-status">Consultando…</strong></header>
+      <div class="timer">
+        <label>HORÁRIO<input id="target" type="time" required value="04:00" disabled></label>
+        <div>TEMPO RESTANTE<output aria-live="off" id="remaining">--:--:--</output></div>
+      </div>
+      <button id="schedule-button" disabled>Agendar desligamento</button>
+      <p id="schedule-error" role="status"></p>
+    </section>
+    <details class="links panel" aria-labelledby="links-title">
+      <summary>Detalhes dos dispositivos</summary>
       <header class="links-header"><h2 id="links-title">Status e link dos dispositivos</h2><span class="three-dots" aria-hidden="true"></span></header>
       <div id="link-rows"></div>
       <p id="links-empty" class="muted">Aguardando dispositivos.</p>
-    </section>
+    </details>
     <nav class="action-bar" aria-label="Ações do hub">
       <button id="settings-button" aria-expanded="false" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#gear"/></svg>Configurações</button>
       <button id="mini-mode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 12h6v5h-6z"/></svg>Mini-player</button>
@@ -73,10 +89,10 @@
   <template id="device-template">
     <article class="device-card panel tactile">
       <div class="card-top">
-        <button class="photo-picker" type="button" title="Escolher foto"><img class="device-photo" alt="" hidden></button>
         <h3 class="device-name"></h3>
       </div>
       <div class="gauge">
+        <button class="photo-picker" type="button" title="Escolher foto · Clique direito para restaurar"><img class="device-photo" alt="" hidden></button>
         <svg class="ring" viewBox="0 0 144 144" aria-hidden="true">
           <circle class="ring-outer" cx="72" cy="72" r="69"/>
           <circle class="ring-track" cx="72" cy="72" r="57"/>

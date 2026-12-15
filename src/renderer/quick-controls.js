@@ -34,7 +34,13 @@ function configureQuickControls() {
     element.addEventListener('click', () => run(click));
     return element;
   }
-  function renderNetwork(adapters) {
+  function renderNetwork({ adapters, setup }) {
+    get('network-setup').hidden = setup !== 'missing';
+    get('network-status').textContent = {
+      missing: 'Autorize a instalação uma vez para usar os botões de rede.',
+      ready: 'Controle sem ADM ativo',
+      unavailable: 'A tarefa de rede está indisponível para esta conta.',
+    }[setup];
     const list = get('network-list');
     list.replaceChildren();
     if (!adapters.length) list.textContent = 'Nenhum adaptador físico disponível.';
@@ -47,14 +53,19 @@ function configureQuickControls() {
       state.textContent = adapter.enabled ? (adapter.connected ? 'Ativo · conectado' : 'Ativo · sem conexão') : 'Desativado';
       info.append(state);
       const control = button(adapter.enabled ? 'Desativar' : 'Ativar', async () => {
+        const previous = state.textContent;
+        state.textContent = adapter.enabled ? 'Desativando…' : 'Ativando…';
+        feedback.textContent = '';
         try {
           renderNetwork(await window.nexus.setAdapter(adapter.id, !adapter.enabled));
         } catch (error) {
+          state.textContent = previous;
           await window.nexus.network().then(renderNetwork).catch(() => {});
           throw error;
         }
       });
       control.setAttribute('aria-label', control.textContent + ' ' + adapter.name);
+      control.disabled = setup !== 'ready';
       row.append(info, control);
       list.append(row);
     }
@@ -82,13 +93,21 @@ function configureQuickControls() {
       window.nexus.network().then(renderNetwork),
       window.nexus.system().then(renderSystem),
     ]);
-    if (results[0].status === 'rejected') get('network-list').textContent = 'Rede indisponível.';
+    if (results[0].status === 'rejected') {
+      get('network-list').textContent = 'Rede indisponível.';
+      get('network-status').textContent = '';
+      get('network-setup').hidden = true;
+    }
     if (results[1].status === 'rejected') get('plan-list').textContent = 'Planos indisponíveis.';
     const failure = results.find(result => result.status === 'rejected');
     if (failure) throw failure.reason;
   }
 
   get('refresh-quick').addEventListener('click', () => run(refresh));
+  get('network-setup').addEventListener('click', () => run(async () => {
+    feedback.textContent = 'Aguardando a autorização do Windows…';
+    renderNetwork(await window.nexus.installNetwork());
+  }));
   get('caffeine').addEventListener('click', () => run(async () => {
     const enable = get('caffeine').getAttribute('aria-checked') !== 'true';
     renderCaffeine(await window.nexus.caffeine(enable));

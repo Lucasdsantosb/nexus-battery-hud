@@ -209,6 +209,8 @@ body:has(#strip[data-status="stale"]) #feed-status,body:has(#strip[data-status="
 .quick h3 { font-size:14px; margin-bottom:5px; }
 .quick-row { padding:4px 0; font-size:14px; }
 .quick-row small { display:block; }
+#network-setup { margin:7px 0; background:#391d23; color:#ffafb5; border-color:#74404a; }
+#network-setup[hidden] { display:none; }
 #plan-list { display:flex; gap:5px; flex-wrap:wrap; }
 .quick [aria-pressed="true"],.quick [aria-checked="true"] { background:#391d23; color:#ffafb5; border-color:#74404a; }
 .quick button:disabled { opacity:.65; cursor:default; }

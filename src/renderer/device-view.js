@@ -3,7 +3,7 @@
 const photoSelections = new WeakMap();
 const canTilt = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 
-const batteryPalette = [[0, 249, 62, 77], [25, 255, 150, 49], [50, 252, 214, 78], [100, 73, 222, 144]];
+const batteryPalette = [[0,255,40,69],[24,255,76,93],[25,255,192,54],[50,255,221,94],[51,93,236,177],[100,54,229,142]];
 
 function batteryColor(percent) {
   if (!Number.isFinite(percent)) return '#807980';
@@ -51,7 +51,8 @@ function showPhoto(img, photos, name) {
       return;
     }
     const file = files[index++];
-    img.src = '../../assets/devices/' + file.split('/').map((part) => encodeURI(part)).join('/');
+    img.src = file.startsWith('file:///') ? file : '../../assets/devices/' + file.split('/').map((part) => encodeURI(part)).join('/');
+    img.classList.toggle('dual', file === 'dualsense.png');
   }
 }
 

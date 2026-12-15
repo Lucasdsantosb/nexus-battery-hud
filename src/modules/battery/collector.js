@@ -35,6 +35,8 @@ function normalize(json) {
       : null;
     devices.set(id, {
       id, name, model: cleanText(item.model), via, kind, percent, level,
+      brand: cleanText(item.manufacturer || item.brand),
+      hardware: [item.hardwareId, item.vendorId, item.productId, item.vid, item.pid].filter(Boolean).join(' ').slice(0,300),
       connected: flag(item.connected), charging: flag(item.charging), asleep: flag(item.asleep),
     });
   }

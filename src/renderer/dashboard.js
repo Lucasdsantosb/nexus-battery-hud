@@ -3,14 +3,15 @@
 const byId = (id) => document.getElementById(id);
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const updateFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-const dateFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+const dateFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 const cards = new Map();
 let config;
 let pending;
 
 function tick() {
   const now = new Date();
-  byId('clock').textContent = timeFormat.format(now);
+  byId('hours').textContent = timeFormat.format(now);
+  byId('seconds').textContent = ':' + String(now.getSeconds()).padStart(2,'0');
   byId('clock').dateTime = now.toISOString();
   byId('date').textContent = dateFormat.format(now);
 }
@@ -20,6 +21,14 @@ function makeCard(id) {
   const segments = element.querySelector('.segments');
   for (let index = 0; index < 12; index++) segments.append(document.createElement('span'));
   const picker = element.querySelector('.photo-picker');
+  element.append(element.querySelector('.reading-unit'));
+  picker.addEventListener('contextmenu', async event => {
+    event.preventDefault();
+    if (confirm('Voltar à foto automática deste dispositivo?')) {
+      try { await window.nexus.restorePhoto(id); }
+      catch { byId('window-message').hidden = false; byId('window-message').textContent = 'Erro ao restaurar foto.'; }
+    }
+  });
   picker.addEventListener('click', async () => {
     picker.disabled = true;
     try { await window.nexus.choosePhoto(id); }
@@ -45,7 +54,7 @@ function renderCard(device, fresh) {
   card.querySelector('.device-name').textContent = device.name;
   card.querySelector('.reading-unit').textContent = percent === null
     ? device.level || 'SEM PERCENTUAL'
-    : 'BATERIA';
+    : charging ? 'Carregando' : (device.via || 'Bateria').replace('2.4 GHz receiver','USB · 2,4 GHz');
   card.querySelectorAll('.segments span').forEach((segment, index) => {
     segment.classList.toggle('active', index < Math.ceil((percent ?? 0) * 12 / 100));
   });

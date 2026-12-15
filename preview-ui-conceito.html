@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS · Prévia interativa</title>
+<style>
+@font-face{font-family:Space;src:url(assets/space.woff2)}
+@font-face{font-family:Mono;src:url(assets/jetbrains.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:#f7f7fa;font:14px Space,sans-serif;background:#050608;--red:#ff304b;--dim:#a4a7b4;color-scheme:dark}
+main{max-width:568px;margin:auto;padding:18px;background:radial-gradient(ellipse at 50% 0,#420d184d,transparent 43%),radial-gradient(ellipse at 0 65%,#39121b52,transparent 48%)}
+header,footer,.row,button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,small{font:11px Mono;color:var(--dim);letter-spacing:1px}
+header b{color:#ff5366;letter-spacing:1.6px}
+header b:before{content:"";display:inline-block;width:7px;height:7px;background:var(--red);box-shadow:0 0 10px red;border-radius:50%;margin-right:8px}
+section,article,button{background:linear-gradient(135deg,#ffffff0b,transparent 66%),#13151bc9;backdrop-filter:blur(14px);border:1px solid #ffffff1a;box-shadow:inset 0 1px #ffffff08;border-radius:16px}
+section{margin-top:14px;padding:16px}
+.clock{text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 160%,#b3002545,transparent 70%),#ffffff03}
+.clock strong{font:500 clamp(35px,10vw,56px)/1.2 Mono;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.clock span{color:var(--red)}
+#date{color:#c8c9d0;text-transform:capitalize}
+.wave{position:absolute;left:0;top:0;width:20%;height:100%;background:repeating-linear-gradient(90deg,#ff2b48 0 2px,transparent 2px 6px);mask:linear-gradient(90deg,transparent,#000 65%,transparent);clip-path:polygon(0 46%,20% 42%,32% 48%,44% 24%,52% 44%,62% 36%,72% 47%,85% 38%,100% 50%,85% 62%,72% 53%,62% 64%,52% 56%,44% 76%,32% 52%,20% 58%,0 54%)}
+.wave:last-child{left:auto;right:0;transform:scaleX(-1)}
+h2{font-size:17px;margin:0;font-weight:600}
+.heading{margin:19px 2px 10px}
+.cards,footer{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+article{text-align:center;padding:15px 0 13px;min-width:0}
+.ring{margin:0 auto 10px;width:min(22vw,116px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 225deg,var(--color) var(--arc),#353740 0 270deg,transparent 0);position:relative;display:grid;place-items:center}
+.ring:after{content:"";position:absolute;inset:-1px;border-radius:50%;background:repeating-conic-gradient(from 225deg,transparent 0 7deg,#16171c 7deg 9deg);mask:radial-gradient(transparent 63%,black 64%)}
+.photo{width:90%;height:90%;border-radius:50%;overflow:hidden;background:white;display:grid;place-items:center;border:5px solid #16171c}
+img{width:100%;height:100%;object-fit:cover;min-height:0;min-width:0}
+.ring b{position:absolute;bottom:-6px;font:600 18px Mono;color:var(--color);background:#14151a;border-radius:10px;padding:1px 8px}
+article strong{display:block;margin-top:16px;font-size:clamp(12px,2.6vw,15px)}
+article small{display:block;letter-spacing:0;margin-top:4px}
+.power{background:linear-gradient(110deg,#64101f55,transparent 80%),#160f14bf;border-color:#ff385643}
+.power h2{display:flex;align-items:center;gap:9px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.power svg,.power b{color:#ff435d}
+.power b{font:11px Mono;letter-spacing:1px}
+.schedule{margin:17px 0;display:grid;grid-template-columns:42% 58%}
+.schedule div+div{border-left:1px solid #ffffff1c;padding-left:20px}
+input,output{display:block;font:500 clamp(20px,5.6vw,32px) Mono;background:none;border:0;padding:0;margin-top:3px;color:white;width:100%}
+output{color:#ff3856}
+button{cursor:pointer;justify-content:center;color:#eef0f6;font:600 14px Space;min-height:42px;border-radius:10px}
+button:hover,button:focus-visible,input:focus-visible{outline:1px solid var(--red)}
+.power button{width:100%;color:#ff8492;border-color:#ff345643;background:#ff233713}
+footer{margin-top:14px}
+footer button{flex-direction:column;height:71px;font-size:12px;gap:6px}
+footer svg{color:#ff5066}
+#note{text-align:center;font:11px Mono;color:var(--dim);margin:14px 0 0}
+@media(max-width:420px){main{padding:10px}.wave{width:14%}article small{font-size:9px}.schedule div+div{padding-left:10px}.cards,footer{gap:5px}footer button{font-size:11px}}
+.ring b{z-index:1}
+article:first-child img{object-fit:contain;padding:7px}
+#date{text-transform:none}
+#date::first-letter{text-transform:uppercase}
+</style>
+<main>
+<header><b>PRÉVIA INTERATIVA</b><span>DADOS SIMULADOS</span></header>
+<section class="clock"><i class="wave"></i><strong id="time"></strong><div id="date"></div><i class="wave"></i></section>
+<div class="row heading"><h2>Dispositivos</h2><small>3 CONECTADOS</small></div>
+<div class="cards" id="cards"></div>
+<section class="power">
+<div class="row"><h2><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg>Desligamento</h2><b id="badge"></b></div>
+<div class="schedule">
+<div><label for="target"><small>HORÁRIO</small></label><input type="time" id="target" value="04:00" required></div>
+<div><small>TEMPO RESTANTE</small><output aria-live="off" id="remaining"></output></div>
+</div>
+<button id="cancel"></button>
+</section>
+<footer>
+<button><svg viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 18h4m4 0h10"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="18" r="2"/></svg>Controles rápidos</button>
+<button><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1"/></svg>Mini-player</button>
+<button><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><circle cx="12" cy="12" r="4"/></svg>Configurações</button>
+</footer>
+<p id="note" role="status">Simulação local · Nenhuma ação será enviada ao Windows.</p>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const devices = [
+  ['Attack Shark X11','USB · 2,4 GHz',86,'assets/devices/attack-shark-x11.png'],
+  ['Cloud III Wireless','USB · 2,4 GHz',47,'assets/devices/hyperx-cloud-iii-wireless.jpg'],
+  ['DualSense','Bluetooth',21,'preview-dualsense.png']
+];
+for (const [name,link,level,photo] of devices) {
+  const card = document.createElement('article');
+  card.style.setProperty('--color',level>50?'#59edab':level>=25?'#ffd057':'#ff435a');
+  card.style.setProperty('--arc',level*2.7+'deg');
+  card.innerHTML = '<div class="ring"><div class="photo"><img alt="" src="'+photo+'"></div><b>'+level+'%</b></div><strong>'+name+'</strong><small>'+link+'</small>';
+  get('cards').append(card);
+}
+const pad = n => String(n).padStart(2,'0');
+const target = get('target');
+let deadline;
+function simulate(){
+  if (!target.value) return;
+  const now = new Date();
+  const [hour,minute] = target.value.split(':').map(Number);
+  deadline = new Date(now);
+  deadline.setHours(hour,minute,0,0);
+  if (deadline<=now) deadline.setDate(deadline.getDate()+1);
+  tick();
+}
+function tick(){
+  const now = new Date();
+  get('time').innerHTML = pad(now.getHours())+':'+pad(now.getMinutes())+'<span>:'+pad(now.getSeconds())+'</span>';
+  get('date').textContent = now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  if (deadline<=now) deadline=null;
+  const seconds = Math.ceil((deadline-now)/1000);
+  get('remaining').textContent = deadline?[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad).join(':'):'--:--:--';
+  get('badge').textContent = deadline?(deadline.getDate()===now.getDate()?'● HOJE':'● AMANHÃ'):'INATIVO';
+  get('cancel').textContent = deadline?'Cancelar agendamento':'Simular agendamento';
+  target.disabled = Boolean(deadline);
+}
+get('cancel').onclick = () => {
+  if (deadline) { deadline=null; tick(); }
+  else if (target.reportValidity()) simulate();
+};
+document.querySelectorAll('footer button').forEach(button => button.onclick = () => {
+  get('note').textContent = button.textContent+' · Apenas visual nesta prévia.';
+});
+simulate();
+setInterval(tick,250);
+</script>
+</html>

@@ -5,6 +5,8 @@
     "X11mouse2": "attack-shark-x11.png"
   },
   "byModel": {
+    "DualSense": "dualsense.png",
+    "DualSense Wireless Controller": "dualsense.png",
     "Attack Shark X11": "attack-shark-x11.png",
     "HyperX Cloud III Wireless": "hyperx-cloud-iii-wireless.jpg"
   },

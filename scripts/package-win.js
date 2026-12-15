@@ -21,6 +21,10 @@ fs.mkdirSync(app, { recursive: true });
 for (const file of ['package.json', 'config.json', 'src', 'assets']) {
   fs.cpSync(path.join(root, file), path.join(app, file), { recursive: true });
 }
+fs.mkdirSync(path.join(app, 'scripts'), { recursive: true });
+for (const file of ['install-network.ps1', 'toggle-network.ps1']) {
+  fs.copyFileSync(path.join(root, 'scripts', file), path.join(app, 'scripts', file));
+}
 buildFullscreenWatch(path.join(app, 'native'));
 const executable = path.join(output, 'NEXUS.exe');
 const icon = path.join(root, require('../package.json').build.win.icon);
